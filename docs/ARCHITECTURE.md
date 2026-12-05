@@ -18,6 +18,7 @@ Trois sous-dossiers, chargés dans cet ordre : **`js/core/`** (moteur et entrée
 | `chart-capabilities.js` | **Registre** : quelles options ont un effet sur quel type de graphique (source unique pour l'interface et le moteur) |
 | `chart.js` | `PivotChart.build()` : normalisation des options (`normOpts`, `normChart`), types, secteurs / combiné / pyramide, titre, légende ; contexte de rendu `CX` créé à chaque appel (aucun état partagé) |
 | `chart-flux.js` | Type `sankey` (« Flux ») : colle entre le résultat du pivot et **StatsKit** (`vendor/stats-kit`, copie versionnée de `statbel-app`, jamais modifiée ici) ; SVG autonome, infobulles `data-sk-tip` |
+| `chart-stats.js` | Types `skbar`, `skstack`, `skbar100`, `skdonut`, `skpyramid`, `sktreemap` : blocs **StatsKit** en parallèle des types du pivot. Barres / anneau / pyramide = HTML de StatsKit dans un `<foreignObject>` avec **feuille embarquée** (`css()`, préfixe `.pvsk`, couleurs du thème résolues, lignes de hauteur fixe → hauteur connue sans mesure, SVG autonome) |
 | `chart-more.js` | Types enregistrés par `PivotChart.register` : treemap, nuage de points, KPI, jauges, carte à bulles |
 | `hier.js` | **Hiérarchies** du projet (`st.hier`) : `sanitize`, `detect` (géographie / temps), `uppers`, `allowed`, `fix` — listes de filtres en cascade ; fonctions pures |
 | `chart-editor.js` | **Définitions des contrôles d'options** (`DEFS`) : génère le panneau du Pivot et la fenêtre d'édition d'une tuile ; boîte « Sélecteurs » |

@@ -609,6 +609,21 @@ A(SK.calculer(skLignes, { type: 'moyenne', champ: 'n' }) === 4.25 && SK.calculer
   A(lv.ordre.length === 13 && lv.ordre[0] === 'C19' && lv.ordre[12] === 'Autres' && />Autres</.test(fxM.svg) && /12 premiers/.test(fxM.note) && bld(many, { type: 'sankey', o: { ord: 'desc' } }).svg !== fxM.svg, 'flux (Sankey) : 12 nœuds au plus par dimension (le reste dans « Autres »), tri par valeur');
   const fT = [300, 420].map(f => bld(fxRes([['R1', 'A'], ['R2', 'C']]), { type: 'sankey', width: 373, minW: 300, fitH: f }).h);
   A(Math.abs(fT[0] - 300) <= 12 && Math.abs(fT[1] - 420) <= 17, 'flux (Sankey) : la hauteur épouse celle de la tuile (' + fT + ')'); }
+// Blocs StatsKit comme types de graphique (chart-stats.js)
+{ require('../js/features/chart-stats.js');
+  const skRes = (rows, cols) => ({ K: 1, specs: [{ label: 'Étab.', agg: 'sum' }], rowDims: ['Commune'], colDims: cols ? ['Sexe'] : [], cols: (cols || ['']).map(c => ({ labels: cols ? [c] : [] })),
+    rows: rows.map((l, i) => ({ labels: [l], cells: (cols || ['']).map((_, j) => (i + 1) * 10 + j * 3), tot: [(cols || ['']).reduce((a, _, j) => a + (i + 1) * 10 + j * 3, 0)] })), bottom: (cols || ['']).map(() => 1), grand: [1] });
+  const r4 = skRes(['A', 'B', 'C', 'D']), r4c = skRes(['A', 'B', 'C', 'D'], ['H', 'F']), cnt = (s, re) => (s.match(re) || []).length;
+  const b1 = bld(r4, { type: 'skbar' }), b2 = bld(r4c, { type: 'skstack' }), b3 = bld(r4, { type: 'skbar100' }), dn2 = bld(r4, { type: 'skdonut' }), py = bld(r4c, { type: 'skpyramid' }), tm2 = bld(r4, { type: 'sktreemap' });
+  A(cnt(b1.svg, /class="sk-ligne"/g) === 4 && b1.h === 32 + 4 * 20 + 10 && cnt(b2.svg, /class="sk-barre"/g) === 8 && /class="sk-legende"/.test(b2.svg) && b2.h === b1.h + 24 && />40%</.test(b3.svg) && /part du total/.test(b3.svg), 'StatsKit : barres (une ligne de 20 px par ligne du tableau), empilées (une portion par colonne + légende), en % du total');
+  A(cnt(dn2.svg, /<circle /g) === 4 && cnt(dn2.svg, /class="sk-leg-ligne"/g) === 4 && cnt(py.svg, /class="sk-pyr-ligne"/g) === 4 && /H : 100/.test(py.svg) && py.svg.indexOf('>A<') < py.svg.indexOf('>D<') && bld(r4, { type: 'skpyramid' }).svg === '' && /deux valeurs/.test(bld(r4, { type: 'skpyramid' }).note) && cnt(tm2.svg, /<rect [^>]*stroke=/g) === 4, 'StatsKit : anneau (parts + légende), pyramide (2 colonnes face à face, ordre du tableau ; message sinon), treemap');
+  const all6 = [b1, b2, b3, dn2, py, tm2];
+  A(all6.every(r => r.svg.includes('Étab. par Commune') && !/class="sk-tuile"|var\(--/.test(r.svg)) && [b1, b2, b3, dn2, py].every(r => /<foreignObject[^>]*><div xmlns="http:\/\/www.w3.org\/1999\/xhtml" class="pvsk"><style>/.test(r.svg)) && /<svg xmlns="http:\/\/www.w3.org\/2000\/svg" style="width:\d+px/.test(dn2.svg), 'StatsKit : SVG autonome (feuille embarquée, couleurs du thème résolues, espaces de noms XML pour l\'export)');
+  const big = skRes(Array.from({ length: 60 }, (_, i) => 'C' + i)), bb = bld(big, { type: 'skbar' }), bd = bld(big, { type: 'skdonut' });
+  A(cnt(bb.svg, /class="sk-ligne"/g) === 40 && /40 premières lignes sur 60/.test(bb.note) && cnt(bd.svg, /<circle /g) === 12 && />Autres /.test(bd.svg) && /le reste dans/.test(bd.note), 'StatsKit : 40 barres au plus, anneau limité à 12 parts (« Autres »)');
+  const fts = ['skbar', 'skstack', 'skbar100', 'skdonut', 'skpyramid', 'sktreemap'].flatMap(x => [300, 420].map(f => [x, f, bld(skRes(Array.from({ length: 30 }, (_, i) => 'C' + i), ['H', 'F']), { type: x, width: 373, minW: 300, fitH: f })]));
+  const ftKo = fts.filter(([, f, r]) => Math.abs(r.h - f) > f * 0.04).map(([x, f, r]) => x + ' ' + f + '→' + r.h), rowsIn = r => (r.svg.match(/class="sk-(pyr-)?ligne"/g) || []).length;
+  A(ftKo.length === 0 && rowsIn(fts[0][2]) < rowsIn(fts[1][2]) && rowsIn(fts[1][2]) < 30 && /premières lignes sur 30/.test(fts[0][2].note), 'StatsKit : dans une tuile, la hauteur épouse celle voulue et seules les lignes qui tiennent sont tracées' + (ftKo.length ? ' (' + ftKo.join(', ') + ')' : '')); }
 console.log(fails ? fails + ' échec(s)' : 'OK');
 process.exit(fails ? 1 : 0);
 

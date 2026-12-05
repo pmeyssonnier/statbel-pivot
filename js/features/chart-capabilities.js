@@ -5,6 +5,7 @@
   'use strict';
   const set = s => s.split(' ');
   const BARS = 'lab lpos leg pal grid ymin ymax step ref ord title bar talign tvert';
+  const SK = 'pal ord title talign tvert';   // blocs StatsKit (chart-stats.js)
   const CAPS = {
     bar: set(BARS), hbar: set(BARS), stack: set(BARS), stack100: set(BARS), hstack: set(BARS), hstack100: set(BARS),
     combo: set(BARS + ' smooth scale y2min y2max y2step'),
@@ -16,6 +17,7 @@
     donut: set('lab leg pal ord title zoom hole talign tvert'),
     treemap: set('lab pal title talign tvert'),
     sankey: set('pal ord title talign tvert'),
+    skbar: set(SK), skstack: set(SK), skbar100: set(SK), skdonut: set(SK), skpyramid: set(SK), sktreemap: set('pal title talign tvert'),
     scatter: set('pal trend trendEquation title talign tvert'),
     kpi: set('pal title kpi talign tvert'),
     gauge: set('pal title talign tvert'),

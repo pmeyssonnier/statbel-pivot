@@ -15,5 +15,5 @@ infobulle et export PNG. Script classique sans dépendance (`window.StatsKit`, o
   (les deux fichiers, ce tableau, et la version attendue dans `tests/moteur.test.js`).
 - **Usage dans le pivot** (3.9.0) : chargé par `index.html` (script + feuille), copié dans `dist/` (`FICHIERS` de `build.js`).
   `js/features/chart-flux.js` s'en sert pour le graphique « Flux (Sankey) » (`preparerSankey` + `dessiner`, SVG rendu
-  autonome) ; `StatsKit.infobulle` affiche les `data-sk-tip`. Les styles `.sk-*` reprennent les jetons `--c-*` de la page
+  autonome) et `js/features/chart-stats.js` pour les types « StatsKit — … » (barres, anneau, pyramide, treemap) ; `StatsKit.infobulle` affiche les `data-sk-tip`. Les styles `.sk-*` reprennent les jetons `--c-*` de la page
   hôte quand ils existent, sinon des valeurs de repli (`--sk-*` à régler).

@@ -36,6 +36,13 @@
     return { champ: l => (keep.has(String(l.d[i])) ? String(l.d[i]) : autres), ordre: keys, autres: false, grouped };
   }
 
+  // StatsKit dessine dans un élément : on lui en prête un factice (largeur donnée) et on récupère le HTML / SVG produit
+  function draw(type, items, options, width) {
+    const el = { classList: { add() {} }, clientWidth: width || 0, innerHTML: '', isConnected: false };
+    SK.dessiner(el, type, items, options);
+    return el.innerHTML;
+  }
+
   function sankey(res, opt, c) {
     const { esc, cut, th, W } = c, f = flows(res, c.collected.k), n = f.names.length;
     if (n < 2) return NONE('Flux : il faut au moins deux dimensions (un second champ en lignes, ou un champ en colonnes).');
@@ -45,9 +52,7 @@
     const H = c.fit ? c.PH + 150 : clamp(c.PH + 150, 320, 720), top = 46, iw = W - 12, ih = Math.max(60, H - top - 8);
     // StatsKit dessine dans un repère de 100 de large, à une échelle qui dépend de la largeur du bloc : on lui donne la nôtre
     const e = clamp(520 / iw, 0.45, 1.45), vh = ih / iw * 100;
-    const el = { classList: { add() {} }, clientWidth: iw, innerHTML: '', isConnected: false };
-    SK.dessiner(el, 'sankey', SK.preparerSankey(f.lignes, cfg), Object.assign({ hauteur: vh / e }, cfg));
-    const m = /^<svg[^>]*>([\s\S]*)<\/svg>$/.exec(el.innerHTML);
+    const m = /^<svg[^>]*>([\s\S]*)<\/svg>$/.exec(draw('sankey', SK.preparerSankey(f.lignes, cfg), Object.assign({ hauteur: vh / e }, cfg), iw));
     if (!m) return NONE('Rien à représenter (aucune valeur positive).');
     const halo = `style="paint-order:stroke;stroke:${th.bg};stroke-width:.5;stroke-linejoin:round;stroke-opacity:.85"`;
     const body = m[1].replace(/fill="currentColor"/g, `fill="${th.ink}"`).replace(/class="sk-sankey-txt"/g, halo);
@@ -64,7 +69,7 @@
   }
   PC.register('sankey', sankey);
 
-  const api = { flows, level };
+  const api = { flows, level, draw, SK };
   root.PivotChartFlux = api;
   if (node) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : window);
