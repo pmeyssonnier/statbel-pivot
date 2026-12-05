@@ -590,6 +590,13 @@ A(ambMulti.ambiguities.length === 2 && ambMulti.ambiguities.every(a => a.count =
 // Les accumulateurs de tri sont temporaires : éviter de retenir les Map de cellules en mémoire.
 const cleanResult = E.compute(large.rows, largeCat, { rows: [largeCat.find(x => x.label === 'Groupe').key], cols: [], vals: [{ key: largeCat.find(x => x.label === 'N').key, agg: 'sum' }], filters: {}, sort: { col: '__tot', k: 0, dir: -1 } });
 A(cleanResult.rows.every(r => !Object.hasOwn(r, '_acc') && !Object.hasOwn(r, '_cellAcc')), 'calcul : accumulateurs libérés après tri');
+// ---------- StatsKit (copie versionnée de statbel-app : vendor/stats-kit) ----------
+const SK = require('../vendor/stats-kit/stats-kit.js').StatsKit || require('../vendor/stats-kit/stats-kit.js');
+const skLignes = [{ g: 'A', n: 2 }, { g: 'A', n: 4 }, { g: 'B', n: 10 }, { g: 'C', n: 1 }];
+const skItems = SK.agreger(skLignes, { dimension: { champ: 'g', top: 2, autres: 'Autres' }, mesure: { type: 'somme', champ: 'n' } });
+A(SK.version === '0.2.0' && /0\.2\.0/.test(fs.readFileSync(path.join(__dirname, '..', 'vendor/stats-kit/README.md'), 'utf8')), 'StatsKit : version de la copie (' + SK.version + ') = celle du README de vendor/stats-kit');
+A(skItems.map(i => i.cle + '=' + i.valeur).join() === 'B=10,A=6,__autres=1' || skItems.map(i => i.libelle + '=' + i.valeur).join() === 'B=10,A=6,Autres=1', 'StatsKit : agrégation (somme, top 2 + Autres) : ' + skItems.map(i => i.libelle + '=' + i.valeur));
+A(SK.calculer(skLignes, { type: 'moyenne', champ: 'n' }) === 4.25 && SK.calculer(skLignes, { type: 'distinct', champ: 'g' }) === 3, 'StatsKit : mesures (moyenne, distinct)');
 console.log(fails ? fails + ' échec(s)' : 'OK');
 process.exit(fails ? 1 : 0);
 

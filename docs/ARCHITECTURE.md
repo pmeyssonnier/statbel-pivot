@@ -90,6 +90,7 @@ Version : `PIVOT_VERSION` (`app.js`, cœur) + ligne « Pivot x.y.z » du `CHANGE
 L'outil ouvre des fichiers Excel / CSV quelconques : il est publié sur **sa propre origine** (https://statbel-pivot.vercel.app/), distincte de celle des PWA d'enquête (`localStorage` / IndexedDB non partagés).
 
 - `node build.js` assemble `dist/` (même arborescence relative que le dépôt : la page lit `vendor/…`, `css/…` et `js/…`) : `index.html` (la page de l'outil, seul point d'entrée), `robots.txt` (aucune indexation), `css/*.css`, `js/**/*.js`, `vendor/xlsx/xlsx.full.min.js`, `vendor/geo/geo-data.js`. Aucun service worker. Test : `tests/site.test.js`.
+- `vendor/stats-kit/` (copie versionnée de `StatsKit` de `statbel-app`, cf. son `README.md`) n'est **pas encore** chargé par la page ni copié dans `dist/` : à ajouter à `FICHIERS` (`build.js`) le jour où l'outil s'en sert.
 - Réglages Vercel : Root Directory `.` · Framework *Other* · production sur `main`. Install Command (`true`), Build Command (`node build.js`) et Output Directory (`dist`) sont fixés par `vercel.json`, qui prime sur les réglages du projet.
 - Le script de build vit à la racine et non dans `tools/` : `.vercelignore` supprime `tools/` avant le build.
 - La page reste aussi ouvrable en double-clic depuis le dépôt (`file://`).
