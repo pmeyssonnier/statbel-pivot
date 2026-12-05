@@ -13,6 +13,7 @@ infobulle et export PNG. Script classique sans dépendance (`window.StatsKit`, o
 - **Version copiée** : `StatsKit.version` = **0.2.0** (commit `0b3fde1` de `statbel-app`, PR #721).
 - **Ne pas modifier ici** : toute évolution se fait d'abord dans `statbel-app`, puis la copie est remplacée
   (les deux fichiers, ce tableau, et la version attendue dans `tests/moteur.test.js`).
-- **Pas encore chargé par `index.html`** ni copié dans `dist/` : au moment de s'en servir, ajouter les deux fichiers à
-  `FICHIERS` dans `build.js`, la feuille en `<link>` et le script avant les modules de l'outil. Les styles `.sk-*`
-  reprennent les jetons `--c-*` de la page hôte quand ils existent, sinon des valeurs de repli (`--sk-*` à régler).
+- **Usage dans le pivot** (3.9.0) : chargé par `index.html` (script + feuille), copié dans `dist/` (`FICHIERS` de `build.js`).
+  `js/features/chart-flux.js` s'en sert pour le graphique « Flux (Sankey) » (`preparerSankey` + `dessiner`, SVG rendu
+  autonome) ; `StatsKit.infobulle` affiche les `data-sk-tip`. Les styles `.sk-*` reprennent les jetons `--c-*` de la page
+  hôte quand ils existent, sinon des valeurs de repli (`--sk-*` à régler).

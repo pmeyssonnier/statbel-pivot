@@ -12,7 +12,7 @@ Tableaux croisés dynamiques **100 % locaux** sur fichiers Excel / CSV variés (
 | `index.html` | Page unique de l'outil (seul point d'entrée) |
 | `css/` | Feuille de style `pivot.css` |
 | `js/` | Modules de l'outil (scripts classiques, chargés dans l'ordre par la page) : `core/` moteur, `features/` fonctionnalités, `ui/` interface |
-| `vendor/` | Bibliothèques vendorisées (SheetJS, fonds de carte, `stats-kit` = copie versionnée du module de statistiques de `statbel-app`, pas encore chargée par la page) — jamais de CDN |
+| `vendor/` | Bibliothèques vendorisées (SheetJS, fonds de carte, `stats-kit` = copie versionnée du module de statistiques de `statbel-app`, qui trace le graphique « Flux ») — jamais de CDN |
 | `tests/` | 5 suites headless (`moteur`, `projets`, `site`, `tableau`, `tuiles`) |
 | `tools/` | Scripts mainteneur (lanceur de tests, génération des fonds de carte) |
 | `docs/` | Documentation technique (`ARCHITECTURE.md`) |

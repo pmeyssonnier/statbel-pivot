@@ -277,7 +277,7 @@ const SSM = require('../js/features/session.js');
   const gadd = (l, z) => pg.evaluate(([l, z]) => [...document.querySelectorAll('#fields .fld')].find(x => x.querySelector('.fl').textContent === l).querySelector('button[data-z="' + z + '"]').click(), [l, z]);
   await gadd('Commune', 'rows'); await gadd('Établissements', 'vals');
   await pg.evaluate(() => { document.querySelector('.zone[data-zone="rows"] .chip[data-i="0"] button[data-act="rm"]').click(); document.querySelector('.zone[data-zone="vals"] .chip[data-i="0"] button[data-act="rm"]').click(); });   // une seule valeur : Établissements
-  A((await pg.$$eval('#chType option', e => e.map(x => x.value))).join() === 'none,bar,hbar,stack,stack100,hstack,hstack100,combo,pyramid,line,area,sarea,pie,donut,treemap,scatter,map,kpi,gauge', 'graphiques : 19 choix dans la liste (barres, aires, anneau, treemap, nuage, carte, KPI, jauges…)');
+  A((await pg.$$eval('#chType option', e => e.map(x => x.value))).join() === 'none,bar,hbar,stack,stack100,hstack,hstack100,combo,pyramid,line,area,sarea,pie,donut,treemap,sankey,scatter,map,kpi,gauge', 'graphiques : 20 choix dans la liste (barres, aires, anneau, treemap, nuage, carte, KPI, jauges…)');
   for (const t of ['donut', 'treemap', 'kpi', 'gauge', 'area', 'sarea']) {
     await pg.selectOption('#chType', t); await pg.waitForTimeout(120);
     A(await pg.isVisible('#chart svg') && (await pg.$$('#chart svg rect, #chart svg path, #chart svg polygon')).length >= 2, 'graphique ' + t + ' : SVG affiché');

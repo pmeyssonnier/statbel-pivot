@@ -17,6 +17,7 @@ Trois sous-dossiers, chargés dans cet ordre : **`js/core/`** (moteur et entrée
 | `chart-cartesian.js` | Rendu des barres, colonnes, lignes et aires (reçoit un contexte du graphique) |
 | `chart-capabilities.js` | **Registre** : quelles options ont un effet sur quel type de graphique (source unique pour l'interface et le moteur) |
 | `chart.js` | `PivotChart.build()` : normalisation des options (`normOpts`, `normChart`), types, secteurs / combiné / pyramide, titre, légende ; contexte de rendu `CX` créé à chaque appel (aucun état partagé) |
+| `chart-flux.js` | Type `sankey` (« Flux ») : colle entre le résultat du pivot et **StatsKit** (`vendor/stats-kit`, copie versionnée de `statbel-app`, jamais modifiée ici) ; SVG autonome, infobulles `data-sk-tip` |
 | `chart-more.js` | Types enregistrés par `PivotChart.register` : treemap, nuage de points, KPI, jauges, carte à bulles |
 | `hier.js` | **Hiérarchies** du projet (`st.hier`) : `sanitize`, `detect` (géographie / temps), `uppers`, `allowed`, `fix` — listes de filtres en cascade ; fonctions pures |
 | `chart-editor.js` | **Définitions des contrôles d'options** (`DEFS`) : génère le panneau du Pivot et la fenêtre d'édition d'une tuile ; boîte « Sélecteurs » |
@@ -89,8 +90,7 @@ Version : `PIVOT_VERSION` (`app.js`, cœur) + ligne « Pivot x.y.z » du `CHANGE
 
 L'outil ouvre des fichiers Excel / CSV quelconques : il est publié sur **sa propre origine** (https://statbel-pivot.vercel.app/), distincte de celle des PWA d'enquête (`localStorage` / IndexedDB non partagés).
 
-- `node build.js` assemble `dist/` (même arborescence relative que le dépôt : la page lit `vendor/…`, `css/…` et `js/…`) : `index.html` (la page de l'outil, seul point d'entrée), `robots.txt` (aucune indexation), `css/*.css`, `js/**/*.js`, `vendor/xlsx/xlsx.full.min.js`, `vendor/geo/geo-data.js`. Aucun service worker. Test : `tests/site.test.js`.
-- `vendor/stats-kit/` (copie versionnée de `StatsKit` de `statbel-app`, cf. son `README.md`) n'est **pas encore** chargé par la page ni copié dans `dist/` : à ajouter à `FICHIERS` (`build.js`) le jour où l'outil s'en sert.
+- `node build.js` assemble `dist/` (même arborescence relative que le dépôt : la page lit `vendor/…`, `css/…` et `js/…`) : `index.html` (la page de l'outil, seul point d'entrée), `robots.txt` (aucune indexation), `css/*.css`, `js/**/*.js`, `vendor/stats-kit/stats-kit.{js,css}`, `vendor/xlsx/xlsx.full.min.js`, `vendor/geo/geo-data.js`. Aucun service worker. Test : `tests/site.test.js`.
 - Réglages Vercel : Root Directory `.` · Framework *Other* · production sur `main`. Install Command (`true`), Build Command (`node build.js`) et Output Directory (`dist`) sont fixés par `vercel.json`, qui prime sur les réglages du projet.
 - Le script de build vit à la racine et non dans `tools/` : `.vercelignore` supprime `tools/` avant le build.
 - La page reste aussi ouvrable en double-clic depuis le dépôt (`file://`).

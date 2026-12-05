@@ -597,6 +597,18 @@ const skItems = SK.agreger(skLignes, { dimension: { champ: 'g', top: 2, autres: 
 A(SK.version === '0.2.0' && /0\.2\.0/.test(fs.readFileSync(path.join(__dirname, '..', 'vendor/stats-kit/README.md'), 'utf8')), 'StatsKit : version de la copie (' + SK.version + ') = celle du README de vendor/stats-kit');
 A(skItems.map(i => i.cle + '=' + i.valeur).join() === 'B=10,A=6,__autres=1' || skItems.map(i => i.libelle + '=' + i.valeur).join() === 'B=10,A=6,Autres=1', 'StatsKit : agrégation (somme, top 2 + Autres) : ' + skItems.map(i => i.libelle + '=' + i.valeur));
 A(SK.calculer(skLignes, { type: 'moyenne', champ: 'n' }) === 4.25 && SK.calculer(skLignes, { type: 'distinct', champ: 'g' }) === 3, 'StatsKit : mesures (moyenne, distinct)');
+// Flux (Sankey) : tracé StatsKit à partir du résultat du pivot
+{ const FX = require('../js/features/chart-flux.js');
+  const fxRes = (rows, cols) => ({ K: 1, specs: [{ label: 'Étab.', agg: 'sum' }], rowDims: Array.isArray(rows[0]) ? ['Région', 'Commune'] : ['Commune'], colDims: cols ? ['Année'] : [], cols: (cols || ['']).map(c => ({ labels: cols ? [c] : [] })),
+    rows: rows.map((l, i) => ({ labels: Array.isArray(l) ? l : [l], cells: (cols || ['']).map((_, j) => (i + 1) * 10 + j * 3), tot: [(cols || ['']).reduce((a, _, j) => a + (i + 1) * 10 + j * 3, 0)] })), bottom: (cols || ['']).map(() => 1), grand: [1] });
+  const fx2 = bld(fxRes([['R1', 'A'], ['R1', 'B'], ['R2', 'C'], ['R2', 'D']]), { type: 'sankey' }), fx3 = bld(fxRes([['R1', 'A'], ['R1', 'B'], ['R2', 'C'], ['R2', 'D']], ['2023', '2024']), { type: 'sankey', width: 760 });
+  const nb = (s, t) => (s.match(new RegExp('<' + t + ' [^>]*data-sk-tip', 'g')) || []).length;
+  A(nb(fx2.svg, 'path') === 4 && nb(fx2.svg, 'rect') === 6 && nb(fx3.svg, 'path') === 12 && nb(fx3.svg, 'rect') === 8 && fx3.w === 760 && />Région</.test(fx3.svg) && />Année</.test(fx3.svg) && /R1 → A : 10 \(/.test(fx2.svg), 'flux (Sankey) : un nœud par valeur de chaque dimension (lignes, puis colonnes), un ruban par couple, en-têtes de colonnes, infobulles');
+  A(!/currentColor|class="sk-/.test(fx3.svg) && fx3.svg.includes('Étab. : Région → Commune → Année') && bld(fxRes(['A', 'B']), { type: 'sankey' }).svg === '' && /deux dimensions/.test(bld(fxRes(['A', 'B']), { type: 'sankey' }).note) && bld(fxRes(['A', 'B'], ['2023', '2024']), { type: 'sankey' }).svg !== '', 'flux (Sankey) : SVG autonome (couleurs en ligne, exportable), titre, message s\'il n\'y a qu\'une dimension, 1 ligne + 1 colonne suffit');
+  const many = fxRes(Array.from({ length: 20 }, (_, i) => ['R' + (i % 2), 'C' + i])), fxM = bld(many, { type: 'sankey' }), lv = FX.level(FX.flows(many, 0).lignes, 1, 'desc');
+  A(lv.ordre.length === 13 && lv.ordre[0] === 'C19' && lv.ordre[12] === 'Autres' && />Autres</.test(fxM.svg) && /12 premiers/.test(fxM.note) && bld(many, { type: 'sankey', o: { ord: 'desc' } }).svg !== fxM.svg, 'flux (Sankey) : 12 nœuds au plus par dimension (le reste dans « Autres »), tri par valeur');
+  const fT = [300, 420].map(f => bld(fxRes([['R1', 'A'], ['R2', 'C']]), { type: 'sankey', width: 373, minW: 300, fitH: f }).h);
+  A(Math.abs(fT[0] - 300) <= 12 && Math.abs(fT[1] - 420) <= 17, 'flux (Sankey) : la hauteur épouse celle de la tuile (' + fT + ')'); }
 console.log(fails ? fails + ' échec(s)' : 'OK');
 process.exit(fails ? 1 : 0);
 

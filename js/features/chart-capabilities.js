@@ -15,6 +15,7 @@
     pie: set('lab leg pal ord title zoom talign tvert'),
     donut: set('lab leg pal ord title zoom hole talign tvert'),
     treemap: set('lab pal title talign tvert'),
+    sankey: set('pal ord title talign tvert'),
     scatter: set('pal trend trendEquation title talign tvert'),
     kpi: set('pal title kpi talign tvert'),
     gauge: set('pal title talign tvert'),

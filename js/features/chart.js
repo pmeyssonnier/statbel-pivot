@@ -1,6 +1,6 @@
 /* Graphiques du tableau croisé : SVG généré sans bibliothèque (hors-ligne, export PNG/SVG possible).
  * Fonction pure build(res, opt) → { svg, w, h, note } ; res = résultat de PivotEngine.compute.
- * Types ici : bar, hbar, stack, stack100, hstack, hstack100, combo, pyramid, line, area, sarea (aires), pie, donut. Types ajoutés par chart-more.js (register) : treemap, scatter, map, kpi, gauge.
+ * Types ici : bar, hbar, stack, stack100, hstack, hstack100, combo, pyramid, line, area, sarea (aires), pie, donut. Types ajoutés par chart-more.js (register) : treemap, scatter, map, kpi, gauge ; par chart-flux.js : sankey (tracé StatsKit).
  * Séries = colonnes du tableau, catégories = lignes (les `max` premières, dans l'ordre affiché).
  * Exposé : globalThis.PivotChart / module.exports. */
 (function (root) {
@@ -10,7 +10,7 @@
   if (!AX) throw new Error('PivotChartAxis must load before PivotChart');
   const CAPS = root.PivotChartCaps || (typeof require === 'function' ? require('./chart-capabilities.js') : null);
   if (!CAPS) throw new Error('PivotChartCaps must load before PivotChart');
-  const TYPES = { none: 'Aucun graphique', bar: 'Colonnes groupées', hbar: 'Barres horizontales', stack: 'Colonnes empilées', stack100: 'Colonnes empilées 100 %', hstack: 'Barres empilées (horizontales)', hstack100: 'Barres empilées 100 % (horizontales)', combo: 'Combiné : colonnes + ligne (2 valeurs)', pyramid: 'Pyramide (2 groupes face à face)', line: 'Lignes', area: 'Aires', sarea: 'Aires empilées', pie: 'Secteurs', donut: 'Anneau (donut)', treemap: 'Treemap (carte arborescente)', scatter: 'Nuage de points', map: 'Carte à bulles (géographique)', kpi: 'Indicateurs (KPI)', gauge: 'Jauges' };
+  const TYPES = { none: 'Aucun graphique', bar: 'Colonnes groupées', hbar: 'Barres horizontales', stack: 'Colonnes empilées', stack100: 'Colonnes empilées 100 %', hstack: 'Barres empilées (horizontales)', hstack100: 'Barres empilées 100 % (horizontales)', combo: 'Combiné : colonnes + ligne (2 valeurs)', pyramid: 'Pyramide (2 groupes face à face)', line: 'Lignes', area: 'Aires', sarea: 'Aires empilées', pie: 'Secteurs', donut: 'Anneau (donut)', treemap: 'Treemap (carte arborescente)', sankey: 'Flux (Sankey)', scatter: 'Nuage de points', map: 'Carte à bulles (géographique)', kpi: 'Indicateurs (KPI)', gauge: 'Jauges' };
   const REG = {};   // constructeurs des types ajoutés (chart-more.js) : (res, opt, ctx) → { svg, w, h, note }
   const PALETTE = ['#2f6fb3', '#e08a1e', '#3a9d6b', '#c0453f', '#8662c7', '#17a2b8', '#b5a02a', '#d6609a', '#6b7b8c', '#8a5a3c'];
   const PALS = {

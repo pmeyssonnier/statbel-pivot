@@ -7,7 +7,7 @@
  *
  * Sortie : dist/ (ou --out <dossier>), avec la MÊME arborescence relative que le dépôt (la page lit `vendor/…`, `css/…` et `js/…`) :
  *   index.html (la page de l'outil, seul point d'entrée), robots.txt (aucune indexation), css/*.css, les .js de js/ (sous-dossiers compris),
- *   vendor/xlsx/xlsx.full.min.js, vendor/geo/geo-data.js.   Aucun service worker, aucun fichier des applications.
+ *   vendor/xlsx/xlsx.full.min.js, vendor/geo/geo-data.js, vendor/stats-kit/stats-kit.{js,css}.   Aucun service worker, aucun fichier des applications.
  *
  * Usage :  node build.js [--out <dossier>]      (Vercel : Build Command, Output Directory = dist)
  * Le script vit à la racine (pas dans tools/) : .vercelignore supprime tools/ avant le build Vercel.
@@ -19,7 +19,7 @@ const ROOT = __dirname;
 const i = process.argv.indexOf('--out');
 const OUT = path.resolve(i > 0 && process.argv[i + 1] ? process.argv[i + 1] : path.join(ROOT, 'dist'));
 
-const FICHIERS = ['index.html', 'vendor/xlsx/xlsx.full.min.js', 'vendor/geo/geo-data.js'];
+const FICHIERS = ['index.html', 'vendor/xlsx/xlsx.full.min.js', 'vendor/geo/geo-data.js', 'vendor/stats-kit/stats-kit.js', 'vendor/stats-kit/stats-kit.css'];
 const DOSSIERS = [['css', f => f.endsWith('.css')], ['js', f => f.endsWith('.js')]];   // feuille de style et modules de l'outil (sous-dossiers compris)
 
 function copier(rel) {

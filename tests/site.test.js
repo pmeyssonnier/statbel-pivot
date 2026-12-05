@@ -24,7 +24,7 @@ const A = (cond, msg) => { if (!cond) { fails++; console.log('✗ FAIL ' + msg);
   A(sources.length >= 39 && ls('js').join() === 'core,features,ui' && JSON.stringify(jsDe(path.join(dir, 'js'))) === JSON.stringify(sources), 'tous les modules du pivot sont copiés (' + sources.length + ')');
   A(styles.length > 0 && JSON.stringify(ls('css')) === JSON.stringify(styles), 'toutes les feuilles de style sont copiées (' + styles.join(', ') + ')');
   A(fs.existsSync(path.join(dir, 'index.html')) && fs.existsSync(path.join(dir, 'robots.txt')) && /Disallow: \//.test(fs.readFileSync(path.join(dir, 'robots.txt'), 'utf8')), 'index.html (page de l\'outil) et robots.txt (aucune indexation)');
-  A(fs.existsSync(path.join(dir, 'vendor/xlsx/xlsx.full.min.js')) && fs.existsSync(path.join(dir, 'vendor/geo/geo-data.js')), 'SheetJS et fonds de carte présents');
+  A(fs.existsSync(path.join(dir, 'vendor/xlsx/xlsx.full.min.js')) && fs.existsSync(path.join(dir, 'vendor/geo/geo-data.js')) && fs.existsSync(path.join(dir, 'vendor/stats-kit/stats-kit.js')) && fs.existsSync(path.join(dir, 'vendor/stats-kit/stats-kit.css')), 'SheetJS, fonds de carte et StatsKit présents');
   const top = fs.readdirSync(dir).sort().join();
   A(top === 'css,index.html,js,robots.txt,vendor' && !fs.existsSync(path.join(dir, 'sw.js')), 'rien d\'autre que l\'outil (ni service worker, ni tests, ni documentation) : ' + top);
   // Les chemins relatifs de la page (vendor/…, css/…, js/…) existent tous dans le dossier assemblé
