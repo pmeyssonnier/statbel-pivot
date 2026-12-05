@@ -13,6 +13,8 @@ $('#chType').value = ch.type;
 // Options du graphique (étiquettes, légende, palette, ordre, titre, axe, repère, quadrillage, lissage, cartes KPI)
 // Panneau généré par PivotChartEditor (mêmes définitions que la fenêtre d'édition d'une tuile) ; affichage selon le registre des capacités
 const PCE = window.PivotChartEditor, coBox = $('#coBox');
+if (window.StatsKit) window.StatsKit.infobulle.attacher(document.body);   // infobulles des graphiques tracés par StatsKit (Flux / Sankey) : vue ouverte, tuiles, aperçu
+
 coBox.innerHTML = PCE.html(ch.o);
 syncChOpts();
 $('#btnChOpts').addEventListener('click', () => setPanel(!panelOpen()));

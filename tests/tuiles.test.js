@@ -277,8 +277,13 @@ const SSM = require('../js/features/session.js');
   const gadd = (l, z) => pg.evaluate(([l, z]) => [...document.querySelectorAll('#fields .fld')].find(x => x.querySelector('.fl').textContent === l).querySelector('button[data-z="' + z + '"]').click(), [l, z]);
   await gadd('Commune', 'rows'); await gadd('Établissements', 'vals');
   await pg.evaluate(() => { document.querySelector('.zone[data-zone="rows"] .chip[data-i="0"] button[data-act="rm"]').click(); document.querySelector('.zone[data-zone="vals"] .chip[data-i="0"] button[data-act="rm"]').click(); });   // une seule valeur : Établissements
-  A((await pg.$$eval('#chType option', e => e.map(x => x.value))).join() === 'none,bar,hbar,stack,stack100,hstack,hstack100,combo,pyramid,line,area,sarea,pie,donut,treemap,scatter,map,kpi,gauge', 'graphiques : 19 choix dans la liste (barres, aires, anneau, treemap, nuage, carte, KPI, jauges…)');
-  for (const t of ['donut', 'treemap', 'kpi', 'gauge', 'area', 'sarea']) {
+  A((await pg.$$eval('#chType option', e => e.map(x => x.value))).join() === 'none,bar,hbar,stack,stack100,hstack,hstack100,combo,pyramid,line,area,sarea,pie,donut,treemap,sankey,scatter,map,kpi,gauge,skbar,skstack,skbar100,skdonut,skpyramid,sktreemap', 'graphiques : 26 choix dans la liste (barres, aires, anneau, treemap, flux, nuage, carte, KPI, jauges, blocs StatsKit…)');
+  for (const t of ['skbar', 'skbar100', 'skdonut']) {
+    await pg.selectOption('#chType', t); await pg.waitForTimeout(120);
+    const m = await pg.evaluate(() => { const f = document.querySelector('#chart svg foreignObject'), d = f && f.firstElementChild; return d ? { in: d.scrollHeight, box: +f.getAttribute('height'), n: d.querySelectorAll('[data-sk-tip]').length, w: d.querySelector('svg') ? d.querySelector('svg').getBoundingClientRect().width : 0 } : null; });
+    A(m && m.n >= 2 && m.in <= m.box && m.w < 260, 'graphique ' + t + ' (StatsKit) : contenu HTML affiché, dans la hauteur annoncée (' + JSON.stringify(m) + ')');
+  }
+  for (const t of ['donut', 'treemap', 'kpi', 'gauge', 'area', 'sarea', 'sktreemap']) {
     await pg.selectOption('#chType', t); await pg.waitForTimeout(120);
     A(await pg.isVisible('#chart svg') && (await pg.$$('#chart svg rect, #chart svg path, #chart svg polygon')).length >= 2, 'graphique ' + t + ' : SVG affiché');
   }

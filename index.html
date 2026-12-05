@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Statbel — Tableaux croisés</title>
 <link rel="stylesheet" href="css/pivot.css">
+<link rel="stylesheet" href="vendor/stats-kit/stats-kit.css">
 </head>
 <body>
 <header>
@@ -317,9 +318,10 @@
 </dialog>
 
 <script src="vendor/xlsx/xlsx.full.min.js"></script>
+<script src="vendor/stats-kit/stats-kit.js"></script>
 <script>
 /* Modules du pivot : rechargés à chaque ouverture (évite qu'un ancien app.js gardé en cache fonctionne avec une page HTML neuve). */
-(function () { var v = Date.now(); ['core/engine','core/format','core/import','core/export','core/xlsx','features/chart-axis','features/chart-trend','features/chart-cartesian','features/chart-capabilities','features/chart','features/chart-more','features/chart-editor','features/cube','features/hier','features/geo','features/calc','features/groups','features/measures','features/join','features/quality','features/layouts','features/session','ui/app','ui/app-donnees','ui/app-navigation','ui/app-vues','ui/app-assistant','ui/app-filtres','ui/app-graphique','ui/app-tableau','ui/app-derives','ui/app-dialogues','ui/app-evenements','ui/app-projets','ui/app-init-donnees','ui/app-init-vues','ui/app-init-graphique','ui/app-init-evenements','ui/app-init-projets'].forEach(function (n) { document.write('<script src="js/' + n + '.js?v=' + v + '"><\/script>'); }); })();
+(function () { var v = Date.now(); ['core/engine','core/format','core/import','core/export','core/xlsx','features/chart-axis','features/chart-trend','features/chart-cartesian','features/chart-capabilities','features/chart','features/chart-more','features/chart-flux','features/chart-stats','features/chart-editor','features/cube','features/hier','features/geo','features/calc','features/groups','features/measures','features/join','features/quality','features/layouts','features/session','ui/app','ui/app-donnees','ui/app-navigation','ui/app-vues','ui/app-assistant','ui/app-filtres','ui/app-graphique','ui/app-tableau','ui/app-derives','ui/app-dialogues','ui/app-evenements','ui/app-projets','ui/app-init-donnees','ui/app-init-vues','ui/app-init-graphique','ui/app-init-evenements','ui/app-init-projets'].forEach(function (n) { document.write('<script src="js/' + n + '.js?v=' + v + '"><\/script>'); }); })();
 </script>
 </body>
 </html>
