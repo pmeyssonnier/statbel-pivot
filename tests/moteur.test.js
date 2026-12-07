@@ -590,11 +590,15 @@ A(ambMulti.ambiguities.length === 2 && ambMulti.ambiguities.every(a => a.count =
 // Les accumulateurs de tri sont temporaires : éviter de retenir les Map de cellules en mémoire.
 const cleanResult = E.compute(large.rows, largeCat, { rows: [largeCat.find(x => x.label === 'Groupe').key], cols: [], vals: [{ key: largeCat.find(x => x.label === 'N').key, agg: 'sum' }], filters: {}, sort: { col: '__tot', k: 0, dir: -1 } });
 A(cleanResult.rows.every(r => !Object.hasOwn(r, '_acc') && !Object.hasOwn(r, '_cellAcc')), 'calcul : accumulateurs libérés après tri');
-// ---------- StatsKit (copie versionnée de statbel-app : vendor/stats-kit) ----------
+// ---------- StatsKit (copie d'une version publiée de pmeyssonnier/stats-kit : vendor/stats-kit) ----------
 const SK = require('../vendor/stats-kit/stats-kit.js').StatsKit || require('../vendor/stats-kit/stats-kit.js');
 const skLignes = [{ g: 'A', n: 2 }, { g: 'A', n: 4 }, { g: 'B', n: 10 }, { g: 'C', n: 1 }];
 const skItems = SK.agreger(skLignes, { dimension: { champ: 'g', top: 2, autres: 'Autres' }, mesure: { type: 'somme', champ: 'n' } });
-A(SK.version === '0.2.0' && /0\.2\.0/.test(fs.readFileSync(path.join(__dirname, '..', 'vendor/stats-kit/README.md'), 'utf8')), 'StatsKit : version de la copie (' + SK.version + ') = celle du README de vendor/stats-kit');
+{ // Non-dérive : version et empreintes de la copie = celles annoncées par vendor/stats-kit/README.md (release du dépôt stats-kit)
+  const rd = fs.readFileSync(path.join(__dirname, '..', 'vendor/stats-kit/README.md'), 'utf8'), crypto = require('crypto');
+  const ok = ['stats-kit.js', 'stats-kit.css'].every(f => rd.includes(crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, '..', 'vendor/stats-kit', f))).digest('hex')));
+  A(SK.version === '0.3.1' && rd.includes('**' + SK.version + '**') && ok, 'StatsKit : copie de la version ' + SK.version + ', empreintes sha256 = celles du README de vendor/stats-kit (copie non retouchée)');
+}
 A(skItems.map(i => i.cle + '=' + i.valeur).join() === 'B=10,A=6,__autres=1' || skItems.map(i => i.libelle + '=' + i.valeur).join() === 'B=10,A=6,Autres=1', 'StatsKit : agrégation (somme, top 2 + Autres) : ' + skItems.map(i => i.libelle + '=' + i.valeur));
 A(SK.calculer(skLignes, { type: 'moyenne', champ: 'n' }) === 4.25 && SK.calculer(skLignes, { type: 'distinct', champ: 'g' }) === 3, 'StatsKit : mesures (moyenne, distinct)');
 // Flux (Sankey) : tracé StatsKit à partir du résultat du pivot
@@ -619,6 +623,11 @@ A(SK.calculer(skLignes, { type: 'moyenne', champ: 'n' }) === 4.25 && SK.calculer
   A(cnt(dn2.svg, /<circle /g) === 4 && cnt(dn2.svg, /class="sk-leg-ligne"/g) === 4 && cnt(py.svg, /class="sk-pyr-ligne"/g) === 4 && /H : 100/.test(py.svg) && py.svg.indexOf('>A<') < py.svg.indexOf('>D<') && bld(r4, { type: 'skpyramid' }).svg === '' && /deux valeurs/.test(bld(r4, { type: 'skpyramid' }).note) && cnt(tm2.svg, /<rect [^>]*stroke=/g) === 4, 'StatsKit : anneau (parts + légende), pyramide (2 colonnes face à face, ordre du tableau ; message sinon), treemap');
   const all6 = [b1, b2, b3, dn2, py, tm2];
   A(all6.every(r => r.svg.includes('Étab. par Commune') && !/class="sk-tuile"|var\(--/.test(r.svg)) && [b1, b2, b3, dn2, py].every(r => /<foreignObject[^>]*><div xmlns="http:\/\/www.w3.org\/1999\/xhtml" class="pvsk"><style>/.test(r.svg)) && /<svg xmlns="http:\/\/www.w3.org\/2000\/svg" style="width:\d+px/.test(dn2.svg), 'StatsKit : SVG autonome (feuille embarquée, couleurs du thème résolues, espaces de noms XML pour l\'export)');
+  // Valeurs négatives (ex. un solde) : barres DIVERGENTES de StatsKit 0.3 (axe zéro), couleurs et règles en ligne (SVG exportable, sans var(--…))
+  const rNeg = skRes(['A', 'B', 'C']); rNeg.rows[1].tot = [-15]; rNeg.rows[1].cells = [-15];
+  const bn = bld(rNeg, { type: 'skbar' });
+  A(cnt(bn.svg, /class="sk-ligne sk-neg"/g) === 1 && /class="sk-zero"/.test(bn.svg) && /\.sk-piste-div\{position:relative/.test(bn.svg) && /\.sk-zero\{position:absolute/.test(bn.svg) && !/var\(--/.test(bn.svg) && />-15</.test(bn.svg),
+    'StatsKit : valeur négative → barre divergente (axe zéro, couleur des négatifs en ligne, règles embarquées pour l\'export)');
   const big = skRes(Array.from({ length: 60 }, (_, i) => 'C' + i)), bb = bld(big, { type: 'skbar' }), bd = bld(big, { type: 'skdonut' });
   A(cnt(bb.svg, /class="sk-ligne"/g) === 40 && /40 premières lignes sur 60/.test(bb.note) && cnt(bd.svg, /<circle /g) === 12 && />Autres /.test(bd.svg) && /le reste dans/.test(bd.note), 'StatsKit : 40 barres au plus, anneau limité à 12 parts (« Autres »)');
   const fts = ['skbar', 'skstack', 'skbar100', 'skdonut', 'skpyramid', 'sktreemap'].flatMap(x => [300, 420].map(f => [x, f, bld(skRes(Array.from({ length: 30 }, (_, i) => 'C' + i), ['H', 'F']), { type: x, width: 373, minW: 300, fitH: f })]));

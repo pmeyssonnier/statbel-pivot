@@ -11,6 +11,7 @@
   const NONE = note => ({ svg: '', w: 0, h: 0, note });
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const TOP = 32, PAD = 10, ROW = 20, MAX_ROWS = 40, MAX_PARTS = 12, AUTRES = 'Autres';
+  const NEG = th => th.neg || '#c62828';   // couleur des barres négatives (StatsKit 0.3 : barres divergentes), en clair pour l'export
   const XHTML = 'http://www.w3.org/1999/xhtml', SVGNS = 'http://www.w3.org/2000/svg';
 
   // Feuille embarquée (préfixée .pvsk : dans la page, une balise <style> est globale)
@@ -32,12 +33,15 @@
       + `${P}.sk-pyr-barre{height:${bh}px;border-radius:4px;min-width:1px}${P}.sk-pyr-n{min-width:16px;color:${th.muted};white-space:nowrap}`
       + `${P}.sk-donut{display:flex;align-items:center;gap:16px}${P}.sk-donut>svg{width:${donut}px;height:${donut}px;flex:none}`
       + `${P}.sk-leg{flex:1;min-width:0}${P}.sk-leg-ligne{display:flex;align-items:center;gap:6px;font-size:12px;height:18px;margin:0 0 4px;white-space:nowrap;overflow:hidden}`
-      + `${P}.sk-svg-2{fill:${th.muted}}${P}.sk-vide{color:${th.muted}}`;
+      + `${P}.sk-svg-2{fill:${th.muted}}${P}.sk-vide{color:${th.muted}}`
+      // Barres divergentes (valeurs négatives, StatsKit ≥ 0.3) : axe zéro et barres placées de part et d'autre
+      + `${P}.sk-piste-div{position:relative;display:block;overflow:visible}${P}.sk-piste-div .sk-barre{position:absolute;top:0;border-radius:0;min-width:0}`
+      + `${P}.sk-zero{position:absolute;top:-2px;bottom:-2px;width:0;border-left:1.5px solid ${th.muted};z-index:1}${P}.sk-neg .sk-val{color:${NEG(th)}}`;
   }
   // (un <svg> dans le HTML — l'anneau — reçoit sa taille EN LIGNE : les règles « svg » de la page hôte ne doivent pas l'étirer)
   const foreign = (c, y, h, html, style, d) => `<foreignObject x="0" y="${y}" width="${c.W}" height="${h}"><div xmlns="${XHTML}" class="pvsk"><style>${style}</style>${html.replace(/<svg viewBox/g, `<svg xmlns="${SVGNS}" style="width:${d}px;height:${d}px;max-width:none;flex:none" viewBox`)}</div></foreignObject>`;
   const lblW = (c, labels) => Math.round(clamp(Math.max(0, ...labels.map(l => String(l).length)) * 6.3 + 4, 56, c.W * 0.34));
-  const base = c => ({ palette: c.palette, format: v => c.fm(v), langue: 'fr-BE', legende: true });
+  const base = c => ({ palette: c.palette, format: v => c.fm(v), langue: 'fr-BE', legende: true, couleurNegative: NEG(c.th) });
   const notes = (c, extra) => c.collected.notes.concat(extra || []).filter(Boolean).join(' · ');
   // Hauteur totale : celle de la tuile (c.fit) ou celle du contenu ; rows = nombre de lignes de 20 px qui tiennent
   const height = (c, content) => (c.fit ? c.PH + 150 : TOP + content + PAD);
