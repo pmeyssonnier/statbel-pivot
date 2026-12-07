@@ -1,7 +1,7 @@
 /*
- * css/stats-kit.css — styles d'accompagnement de js/stats-kit.js (blocs statistiques génériques).
+ * src/stats-kit.css — styles d'accompagnement de src/stats-kit.js (blocs statistiques génériques). Dépôt : github.com/pmeyssonnier/stats-kit.
  * Classes préfixées .sk-* ; couleurs de structure par variables --sk-* qui reprennent les jetons communs (--c-*) de la page
- * quand ils existent, avec une valeur de repli : la feuille fonctionne seule, sans css/tokens.css (autre dépôt, autre page).
+ * quand ils existent, avec une valeur de repli : la feuille fonctionne seule, sur n'importe quelle page.
  * Les couleurs de DONNÉES (séries, palette) sont portées en ligne par la bibliothèque, depuis la configuration.
  * Thème sombre : celui de la page hôte (jetons --c-*) ; sans jetons, :root[data-theme="dark"] ci-dessous.
  */
@@ -14,6 +14,7 @@
   --sk-piste: var(--track, var(--c-surface-2, #e6eaf0));
   --sk-bordure: var(--c-bordure, #d9dee5);
   --sk-accent: var(--c-accent, #1a237e);
+  --sk-negatif: var(--c-danger, #c62828);
   --sk-lbl: 86px;   /* largeur de la colonne des libellés (barres) : à régler par bloc si besoin */
 }
 :root[data-theme="dark"] .sk-bloc, :root[data-theme="dark"] .sk-kpis, :root[data-theme="dark"] #skTip {
@@ -25,6 +26,7 @@
   --sk-piste: var(--track, var(--c-surface-2, #2c3642));
   --sk-bordure: var(--c-bordure, #38434f);
   --sk-accent: var(--c-accent, #9fa8da);
+  --sk-negatif: var(--c-danger, #ef9a9a);
 }
 
 /* ── Bloc ── */
@@ -96,3 +98,19 @@ g.sk-actif > .sk-tuile { stroke: var(--sk-encre); stroke-width: 0.7; }
   white-space: pre-line; }   /* une mesure par ligne */
 #skTip.sk-montre { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { #skTip { transition: none; } }
+.sk-erreur { margin: 6px 0; padding: 8px 10px; border-radius: 6px; font-size: 12.5px; color: var(--sk-encre-2); background: var(--sk-surface-2); }   /* graphique impossible (ex. mesure non additive empilée) */
+/* Barres divergentes (valeurs négatives) : axe zéro, barre placée à gauche ou à droite de l'axe */
+.sk-piste-div { position: relative; display: block; overflow: visible; }
+.sk-piste-div .sk-barre { position: absolute; top: 0; border-radius: 0; min-width: 0; }
+.sk-zero { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 1.5px solid var(--sk-encre-3); z-index: 1; }
+.sk-neg .sk-val { color: var(--sk-negatif); }
+/* Graphiques à axes (lignes, aires, barres + ligne, nuage) */
+.sk-axes { display: block; width: 100%; height: auto; overflow: visible; }
+.sk-axe-txt { font-size: 10.5px; fill: var(--sk-encre-3); font-variant-numeric: tabular-nums; }
+.sk-axe-droit { fill: var(--sk-encre-2); }
+.sk-axe-titre { font-size: 10.5px; font-weight: bold; fill: var(--sk-encre-2); }
+.sk-grille { stroke: var(--sk-bordure); stroke-width: 1; }
+.sk-axe-zero { stroke: var(--sk-encre-3); stroke-width: 1.5; }
+.sk-bande { fill: transparent; }
+.sk-bande.sk-clic:hover, .sk-bande.sk-actif { fill: var(--sk-encre-3); fill-opacity: .08; }
+.sk-note { margin: 4px 0 0; font-size: 11px; color: var(--sk-encre-3); }
